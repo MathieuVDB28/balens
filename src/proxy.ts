@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
   // Always allow static files, next internals, and auth API
   if (
     pathname.startsWith('/_next') ||
-    pathname.startsWith('/api/auth') ||
+    pathname.startsWith('/api/') ||
     pathname.includes('.')
   ) {
     return NextResponse.next()
