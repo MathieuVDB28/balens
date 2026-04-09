@@ -12,6 +12,7 @@ const credentialsSchema = z.object({
 })
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
   adapter: SupabaseAdapter({
     url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'http://localhost:54321',
     secret: process.env.SUPABASE_SERVICE_ROLE_KEY ?? 'placeholder',
