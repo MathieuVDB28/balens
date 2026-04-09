@@ -1,0 +1,218 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "transactions": "Transactions",
+    "budgets": "Budgets",
+    "investments": "Investments",
+    "household": "Household",
+    "reports": "Reports",
+    "settings": "Settings",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "signInWith": "Sign in with {provider}",
+    "orContinueWith": "Or continue with",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "name": "Full name",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "createAccount": "Create an account",
+    "welcomeBack": "Welcome back",
+    "signingIn": "Signing in...",
+    "creatingAccount": "Creating account..."
+  },
+  "onboarding": {
+    "title": "Welcome to Balens",
+    "subtitle": "Let's set up your account in a few steps",
+    "step1": {
+      "title": "Your profile",
+      "subtitle": "Tell us a bit about yourself"
+    },
+    "step2": {
+      "title": "Currency & income",
+      "subtitle": "We'll use this to give you better insights"
+    },
+    "step3": {
+      "title": "Household",
+      "subtitle": "Manage finances alone or with others"
+    },
+    "solo": "Just me",
+    "createHousehold": "Create a household",
+    "joinHousehold": "Join a household",
+    "householdName": "Household name",
+    "inviteCode": "Invite code",
+    "monthlyIncome": "Monthly income (approx.)",
+    "currency": "Currency",
+    "next": "Continue",
+    "finish": "Get started",
+    "skip": "Skip for now"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "greeting": "Good {time}, {name}",
+    "totalBalance": "Total balance",
+    "monthlyIncome": "Income this month",
+    "monthlyExpenses": "Expenses this month",
+    "savingsRate": "Savings rate",
+    "recentTransactions": "Recent transactions",
+    "budgetHealth": "Budget health",
+    "portfolio": "Portfolio",
+    "seeAll": "See all",
+    "noTransactions": "No transactions yet",
+    "addFirst": "Add your first transaction"
+  },
+  "transactions": {
+    "title": "Transactions",
+    "add": "Add transaction",
+    "edit": "Edit",
+    "delete": "Delete",
+    "noTransactions": "No transactions found",
+    "income": "Income",
+    "expense": "Expense",
+    "transfer": "Transfer",
+    "amount": "Amount",
+    "category": "Category",
+    "date": "Date",
+    "description": "Description",
+    "notes": "Notes",
+    "tags": "Tags",
+    "recurring": "Recurring",
+    "frequency": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "biweekly": "Biweekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "filters": {
+      "all": "All",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "last3Months": "Last 3 months",
+      "search": "Search transactions..."
+    },
+    "form": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "saving": "Saving..."
+    }
+  },
+  "budgets": {
+    "title": "Budgets",
+    "add": "New budget",
+    "edit": "Edit",
+    "delete": "Delete",
+    "noBudgets": "No budgets yet",
+    "addFirst": "Create your first budget goal",
+    "of": "of",
+    "remaining": "remaining",
+    "exceeded": "Budget exceeded",
+    "period": {
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "alert": "Alert at {threshold}%",
+    "health": "Budget health",
+    "form": {
+      "name": "Budget name",
+      "amount": "Budget amount",
+      "category": "Category",
+      "period": "Period",
+      "alertThreshold": "Alert threshold (%)",
+      "color": "Color",
+      "save": "Save",
+      "cancel": "Cancel"
+    }
+  },
+  "investments": {
+    "title": "Investments",
+    "add": "Add investment",
+    "portfolio": "Portfolio value",
+    "totalGain": "Total gain/loss",
+    "noInvestments": "No investments yet",
+    "addFirst": "Start tracking your portfolio",
+    "types": {
+      "crypto": "Crypto",
+      "stock": "Stocks",
+      "real_estate": "Real estate",
+      "savings": "Savings",
+      "other": "Other"
+    },
+    "form": {
+      "name": "Name",
+      "ticker": "Ticker / Symbol",
+      "type": "Type",
+      "quantity": "Quantity",
+      "purchasePrice": "Purchase price",
+      "currentPrice": "Current price",
+      "purchaseDate": "Purchase date",
+      "notes": "Notes",
+      "save": "Save"
+    }
+  },
+  "household": {
+    "title": "Household",
+    "members": "Members",
+    "invite": "Invite member",
+    "inviteCode": "Invite code",
+    "copyCode": "Copy code",
+    "leave": "Leave household",
+    "remove": "Remove member",
+    "shared": "Shared expenses",
+    "noHousehold": "No household yet",
+    "createOrJoin": "Create or join a household to share finances"
+  },
+  "reports": {
+    "title": "Reports",
+    "export": "Export PDF",
+    "exporting": "Exporting...",
+    "period": "Period",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "income": "Income",
+    "expenses": "Expenses",
+    "balance": "Balance",
+    "savingsRate": "Savings rate",
+    "topCategories": "Top categories",
+    "byCategory": "By category",
+    "trend": "Trend"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "confirm": "Confirm",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "success": "Success",
+    "currency": {
+      "EUR": "Euro",
+      "USD": "US Dollar",
+      "CHF": "Swiss Franc",
+      "GBP": "British Pound",
+      "CAD": "Canadian Dollar"
+    },
+    "months": {
+      "jan": "January",
+      "feb": "February",
+      "mar": "March",
+      "apr": "April",
+      "may": "May",
+      "jun": "June",
+      "jul": "July",
+      "aug": "August",
+      "sep": "September",
+      "oct": "October",
+      "nov": "November",
+      "dec": "December"
+    }
+  }
+}

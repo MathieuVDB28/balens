@@ -1,0 +1,218 @@
+{
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "transactions": "Transactions",
+    "budgets": "Budgets",
+    "investments": "Investissements",
+    "household": "Foyer",
+    "reports": "Rapports",
+    "settings": "Paramètres",
+    "signOut": "Se déconnecter"
+  },
+  "auth": {
+    "signIn": "Se connecter",
+    "signUp": "Créer un compte",
+    "signInWith": "Se connecter avec {provider}",
+    "orContinueWith": "Ou continuer avec",
+    "email": "Email",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "name": "Nom complet",
+    "forgotPassword": "Mot de passe oublié ?",
+    "noAccount": "Pas encore de compte ?",
+    "hasAccount": "Déjà un compte ?",
+    "createAccount": "Créer un compte",
+    "welcomeBack": "Bon retour",
+    "signingIn": "Connexion...",
+    "creatingAccount": "Création du compte..."
+  },
+  "onboarding": {
+    "title": "Bienvenue sur Balens",
+    "subtitle": "Configurons votre compte en quelques étapes",
+    "step1": {
+      "title": "Votre profil",
+      "subtitle": "Parlez-nous un peu de vous"
+    },
+    "step2": {
+      "title": "Devise & revenus",
+      "subtitle": "Pour vous offrir de meilleures analyses"
+    },
+    "step3": {
+      "title": "Foyer",
+      "subtitle": "Gérez vos finances seul ou à plusieurs"
+    },
+    "solo": "Juste moi",
+    "createHousehold": "Créer un foyer",
+    "joinHousehold": "Rejoindre un foyer",
+    "householdName": "Nom du foyer",
+    "inviteCode": "Code d'invitation",
+    "monthlyIncome": "Revenus mensuels (approx.)",
+    "currency": "Devise",
+    "next": "Continuer",
+    "finish": "Commencer",
+    "skip": "Passer"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "greeting": "Bonjour {name}",
+    "totalBalance": "Solde total",
+    "monthlyIncome": "Revenus ce mois",
+    "monthlyExpenses": "Dépenses ce mois",
+    "savingsRate": "Taux d'épargne",
+    "recentTransactions": "Transactions récentes",
+    "budgetHealth": "Santé budgétaire",
+    "portfolio": "Portefeuille",
+    "seeAll": "Voir tout",
+    "noTransactions": "Aucune transaction",
+    "addFirst": "Ajoutez votre première transaction"
+  },
+  "transactions": {
+    "title": "Transactions",
+    "add": "Ajouter",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "noTransactions": "Aucune transaction trouvée",
+    "income": "Revenu",
+    "expense": "Dépense",
+    "transfer": "Virement",
+    "amount": "Montant",
+    "category": "Catégorie",
+    "date": "Date",
+    "description": "Description",
+    "notes": "Notes",
+    "tags": "Tags",
+    "recurring": "Récurrent",
+    "frequency": {
+      "daily": "Quotidien",
+      "weekly": "Hebdomadaire",
+      "biweekly": "Bihebdomadaire",
+      "monthly": "Mensuel",
+      "yearly": "Annuel"
+    },
+    "filters": {
+      "all": "Tout",
+      "thisMonth": "Ce mois",
+      "lastMonth": "Mois dernier",
+      "last3Months": "3 derniers mois",
+      "search": "Rechercher..."
+    },
+    "form": {
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saving": "Enregistrement..."
+    }
+  },
+  "budgets": {
+    "title": "Budgets",
+    "add": "Nouveau budget",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "noBudgets": "Aucun budget",
+    "addFirst": "Créez votre premier objectif budgétaire",
+    "of": "sur",
+    "remaining": "restant",
+    "exceeded": "Budget dépassé",
+    "period": {
+      "weekly": "Hebdomadaire",
+      "monthly": "Mensuel",
+      "yearly": "Annuel"
+    },
+    "alert": "Alerte à {threshold}%",
+    "health": "Santé budgétaire",
+    "form": {
+      "name": "Nom du budget",
+      "amount": "Montant du budget",
+      "category": "Catégorie",
+      "period": "Période",
+      "alertThreshold": "Seuil d'alerte (%)",
+      "color": "Couleur",
+      "save": "Enregistrer",
+      "cancel": "Annuler"
+    }
+  },
+  "investments": {
+    "title": "Investissements",
+    "add": "Ajouter",
+    "portfolio": "Valeur du portefeuille",
+    "totalGain": "Gain/perte total",
+    "noInvestments": "Aucun investissement",
+    "addFirst": "Commencez à suivre votre portefeuille",
+    "types": {
+      "crypto": "Crypto",
+      "stock": "Actions",
+      "real_estate": "Immobilier",
+      "savings": "Épargne",
+      "other": "Autre"
+    },
+    "form": {
+      "name": "Nom",
+      "ticker": "Ticker / Symbole",
+      "type": "Type",
+      "quantity": "Quantité",
+      "purchasePrice": "Prix d'achat",
+      "currentPrice": "Prix actuel",
+      "purchaseDate": "Date d'achat",
+      "notes": "Notes",
+      "save": "Enregistrer"
+    }
+  },
+  "household": {
+    "title": "Foyer",
+    "members": "Membres",
+    "invite": "Inviter un membre",
+    "inviteCode": "Code d'invitation",
+    "copyCode": "Copier le code",
+    "leave": "Quitter le foyer",
+    "remove": "Retirer",
+    "shared": "Dépenses partagées",
+    "noHousehold": "Pas encore de foyer",
+    "createOrJoin": "Créez ou rejoignez un foyer pour partager vos finances"
+  },
+  "reports": {
+    "title": "Rapports",
+    "export": "Exporter PDF",
+    "exporting": "Export en cours...",
+    "period": "Période",
+    "monthly": "Mensuel",
+    "yearly": "Annuel",
+    "income": "Revenus",
+    "expenses": "Dépenses",
+    "balance": "Solde",
+    "savingsRate": "Taux d'épargne",
+    "topCategories": "Top catégories",
+    "byCategory": "Par catégorie",
+    "trend": "Tendance"
+  },
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "confirm": "Confirmer",
+    "loading": "Chargement...",
+    "error": "Une erreur est survenue",
+    "success": "Succès",
+    "currency": {
+      "EUR": "Euro",
+      "USD": "Dollar américain",
+      "CHF": "Franc suisse",
+      "GBP": "Livre sterling",
+      "CAD": "Dollar canadien"
+    },
+    "months": {
+      "jan": "Janvier",
+      "feb": "Février",
+      "mar": "Mars",
+      "apr": "Avril",
+      "may": "Mai",
+      "jun": "Juin",
+      "jul": "Juillet",
+      "aug": "Août",
+      "sep": "Septembre",
+      "oct": "Octobre",
+      "nov": "Novembre",
+      "dec": "Décembre"
+    }
+  }
+}
