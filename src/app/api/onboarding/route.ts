@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { generateInviteCode } from '@/lib/utils'
 
 export async function POST(req: NextRequest) {
@@ -7,7 +7,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     const { userId, name, currency, householdType, householdName, inviteCode } = body
 
-    const supabase = await createClient()
+    const supabase = createAdminClient()
 
     // Update user name
     if (name) {
