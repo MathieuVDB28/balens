@@ -60,12 +60,13 @@ export function OnboardingFlow({ locale, userId }: OnboardingFlowProps) {
     inviteCode: '',
   })
 
-  async function handleFinish() {
+  async function handleFinish(step3Data: Step3) {
+    const payload = { ...formData, ...step3Data, userId }
     try {
       await fetch('/api/onboarding', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, userId }),
+        body: JSON.stringify(payload),
       })
       router.push(`/${locale}/dashboard`)
     } catch {
@@ -140,8 +141,7 @@ export function OnboardingFlow({ locale, userId }: OnboardingFlowProps) {
                 setHouseholdType={setHouseholdType}
                 defaults={{ householdName: formData.householdName, inviteCode: formData.inviteCode }}
                 onFinish={(data: Step3) => {
-                  setFormData((f) => ({ ...f, ...data, householdType: data.householdType }))
-                  handleFinish()
+                  handleFinish({ ...data, householdType })
                 }}
               />
             )}
