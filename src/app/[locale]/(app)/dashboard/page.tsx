@@ -1,5 +1,5 @@
 import { auth } from '@/auth'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { BalanceCard } from '@/components/dashboard/BalanceCard'
 import { StatsCard } from '@/components/dashboard/StatsCard'
 import { SpendingChart } from '@/components/dashboard/SpendingChart'
@@ -43,7 +43,7 @@ export default async function DashboardPage({ params }: PageProps<'/[locale]/das
   const session = await auth()
   const userId = session?.user?.id
 
-  const supabase = await createClient()
+  const supabase = createAdminClient()
 
   // Fetch profile for currency
   const { data: profile } = await supabase

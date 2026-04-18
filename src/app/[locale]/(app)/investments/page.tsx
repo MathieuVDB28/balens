@@ -1,5 +1,5 @@
 import { auth } from '@/auth'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { InvestmentsClient } from '@/components/investments/InvestmentsClient'
 import type { Metadata } from 'next'
 import type { Investment } from '@/types'
@@ -11,7 +11,7 @@ export default async function InvestmentsPage({ params }: PageProps<'/[locale]/i
   const session = await auth()
   const userId = session?.user?.id!
 
-  const supabase = await createClient()
+  const supabase = createAdminClient()
   const [{ data: profile }, { data: investmentsRaw }] = await Promise.all([
     supabase.from('profiles').select('currency').eq('id', userId).single(),
     supabase.from('investments').select('*').eq('user_id', userId).order('created_at', { ascending: false }),

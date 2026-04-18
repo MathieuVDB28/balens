@@ -1,5 +1,5 @@
 import { auth } from '@/auth'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { ReportsClient } from '@/components/reports/ReportsClient'
 import { subMonths, startOfMonth, endOfMonth, format } from 'date-fns'
 import type { Metadata } from 'next'
@@ -12,7 +12,7 @@ export default async function ReportsPage({ params }: PageProps<'/[locale]/repor
   const session = await auth()
   const userId = session?.user?.id!
 
-  const supabase = await createClient()
+  const supabase = createAdminClient()
   const { data: profile } = await supabase
     .from('profiles')
     .select('currency')

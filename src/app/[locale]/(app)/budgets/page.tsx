@@ -1,5 +1,5 @@
 import { auth } from '@/auth'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { BudgetsClient } from '@/components/budgets/BudgetsClient'
 import type { Metadata } from 'next'
 import type { Budget, Category } from '@/types'
@@ -11,7 +11,7 @@ export default async function BudgetsPage({ params }: PageProps<'/[locale]/budge
   const session = await auth()
   const userId = session?.user?.id!
 
-  const supabase = await createClient()
+  const supabase = createAdminClient()
   const [{ data: profile }, { data: budgetsRaw }, { data: catRaw }] = await Promise.all([
     supabase.from('profiles').select('currency').eq('id', userId).single(),
     supabase.from('budget_spending').select('*').eq('user_id', userId),

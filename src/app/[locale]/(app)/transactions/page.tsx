@@ -1,5 +1,5 @@
 import { auth } from '@/auth'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
 import { TransactionList } from '@/components/transactions/TransactionList'
 import { startOfMonth, endOfMonth, format } from 'date-fns'
 import type { Metadata } from 'next'
@@ -14,7 +14,7 @@ export default async function TransactionsPage({
   const session = await auth()
   const userId = session?.user?.id!
 
-  const supabase = await createClient()
+  const supabase = createAdminClient()
 
   const [{ data: profile }, { data: txRaw }, { data: catRaw }] = await Promise.all([
     supabase.from('profiles').select('currency').eq('id', userId).single(),
