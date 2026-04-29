@@ -5,6 +5,7 @@ import { ArrowUpRight, ArrowDownLeft, ArrowRight } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { formatCurrency, formatDateShort } from '@/lib/utils'
 import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
 import type { Transaction } from '@/types'
 
 interface RecentTransactionsProps {
@@ -60,7 +61,12 @@ export function RecentTransactions({ transactions, currency, locale }: RecentTra
 
               {/* Info */}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{tx.description}</p>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-sm font-medium truncate">{tx.description}</p>
+                  {tx.household_id && (
+                    <Badge variant="secondary" className="text-[10px] px-1.5 h-4 shrink-0">Foyer</Badge>
+                  )}
+                </div>
                 <p className="text-xs text-muted-foreground">
                   {tx.category?.name} · {formatDateShort(tx.date, locale)}
                 </p>

@@ -58,42 +58,55 @@ export default async function DashboardPage({ params }: PageProps<'/[locale]/das
   const monthStart = format(startOfMonth(now), 'yyyy-MM-dd')
   const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd')
 
-  // Fetch last 6 months of transactions
+  // Fetch last 6 months of transactions + splits (to compute payer's prorata share)
   const sixMonthsAgo = format(subMonths(now, 5), 'yyyy-MM-01')
   const { data: allTransactions } = await supabase
     .from('transactions')
-    .select('*, category:categories(*)')
+    .select('*, category:categories(*), splits:transaction_splits(amount)')
     .eq('user_id', userId!)
     .gte('date', sixMonthsAgo)
     .order('date', { ascending: false })
 
-  const transactions = (allTransactions ?? []) as Transaction[]
+  type TxWithSplits = Transaction & { splits?: { amount: number }[] }
+  const transactions = (allTransactions ?? []) as TxWithSplits[]
 
-  // Monthly stats
+  // For household transactions, the user paid the full bill but only owes their share.
+  // Payer's share = total amount − sum of what other members owe (their splits).
+  function effectiveAmount(tx: TxWithSplits): number {
+    if (!tx.household_id) return Number(tx.amount)
+    const debtorTotal = (tx.splits ?? []).reduce((s, sp) => s + Number(sp.amount), 0)
+    return Math.max(0, Number(tx.amount) - debtorTotal)
+  }
+
+  // Monthly stats (personal + payer's share of household)
   const thisMonth = transactions.filter(
     (t) => t.date >= monthStart && t.date <= monthEnd
   )
   const monthlyIncome = thisMonth
     .filter((t) => t.type === 'income')
-    .reduce((s, t) => s + Number(t.amount), 0)
+    .reduce((s, t) => s + effectiveAmount(t), 0)
   const monthlyExpenses = thisMonth
     .filter((t) => t.type === 'expense')
-    .reduce((s, t) => s + Number(t.amount), 0)
+    .reduce((s, t) => s + effectiveAmount(t), 0)
   const balance = monthlyIncome - monthlyExpenses
   const savingsRate =
     monthlyIncome > 0 ? ((monthlyIncome - monthlyExpenses) / monthlyIncome) * 100 : 0
 
-  // Chart data
-  const chartData = buildChartData(transactions)
+  // Chart data — use effective amounts so household expenses appear as the user's share
+  const chartData = buildChartData(
+    transactions.map((tx) => ({ ...tx, amount: effectiveAmount(tx) })) as Transaction[]
+  )
 
-  // Category spending (this month)
+  // Category spending (this month, effective amounts)
   const categoryMap = new Map<string, { name: string; amount: number; color: string; icon: string }>()
   for (const tx of thisMonth.filter((t) => t.type === 'expense')) {
     const cat = tx.category
     if (!cat) continue
+    const amt = effectiveAmount(tx)
+    if (amt <= 0) continue
     const existing = categoryMap.get(cat.id)
-    if (existing) existing.amount += Number(tx.amount)
-    else categoryMap.set(cat.id, { name: cat.name, amount: Number(tx.amount), color: cat.color, icon: cat.icon })
+    if (existing) existing.amount += amt
+    else categoryMap.set(cat.id, { name: cat.name, amount: amt, color: cat.color, icon: cat.icon })
   }
   const categoryData = [...categoryMap.values()].sort((a, b) => b.amount - a.amount)
 

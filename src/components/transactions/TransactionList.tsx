@@ -8,12 +8,11 @@ import { toast } from 'sonner'
 import {
   Plus,
   Search,
-  Filter,
   Trash2,
-  Edit,
   ArrowUpRight,
   ArrowDownLeft,
   RotateCcw,
+  Home,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -210,6 +209,11 @@ export function TransactionList({
                           <p className="text-sm font-medium truncate">{tx.description}</p>
                           {tx.is_recurring && (
                             <RotateCcw size={11} className="text-muted-foreground shrink-0" />
+                          )}
+                          {tx.household_id && (
+                            <Badge variant="secondary" className="text-[10px] px-1.5 h-4 shrink-0 gap-0.5">
+                              <Home size={9} />Foyer
+                            </Badge>
                           )}
                         </div>
                         <p className="text-xs text-muted-foreground">{tx.category?.name}</p>

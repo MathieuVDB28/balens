@@ -10,6 +10,7 @@ import {
   Target,
   TrendingUp,
   Home,
+  Plane,
   FileBarChart,
   LogOut,
   Settings,
@@ -31,6 +32,7 @@ const navItems = [
   { key: 'budgets',      href: '/budgets',      Icon: Target },
   { key: 'investments',  href: '/investments',  Icon: TrendingUp },
   { key: 'household',    href: '/household',    Icon: Home },
+  { key: 'trips',        href: '/trips',        Icon: Plane },
   { key: 'reports',      href: '/reports',      Icon: FileBarChart },
 ] as const
 

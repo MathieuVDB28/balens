@@ -6,7 +6,7 @@ import {
   LayoutDashboard,
   ArrowLeftRight,
   Target,
-  TrendingUp,
+  Plane,
   FileBarChart,
 } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
@@ -16,7 +16,7 @@ const navItems = [
   { key: 'dashboard',    href: '/dashboard',   Icon: LayoutDashboard },
   { key: 'transactions', href: '/transactions',Icon: ArrowLeftRight },
   { key: 'budgets',      href: '/budgets',     Icon: Target },
-  { key: 'investments',  href: '/investments', Icon: TrendingUp },
+  { key: 'trips',        href: '/trips',       Icon: Plane },
   { key: 'reports',      href: '/reports',     Icon: FileBarChart },
 ] as const
 

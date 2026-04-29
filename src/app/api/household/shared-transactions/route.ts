@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { householdId, description, amount, categoryId, date, paidBy, splits } = await req.json()
+  const { householdId, description, amount, categoryId, date, paidBy, splits, isRecurring, frequency } = await req.json()
   // splits: { userId: string; amount: number }[]
 
   const supabase = createAdminClient()
@@ -41,6 +41,7 @@ export async function POST(req: NextRequest) {
       description,
       category_id: categoryId,
       date: date ?? new Date().toISOString().split('T')[0],
+      is_recurring: isRecurring ?? false,
     })
     .select()
     .single()
@@ -60,6 +61,20 @@ export async function POST(req: NextRequest) {
   if (splitRows.length > 0) {
     const { error: splitErr } = await supabase.from('transaction_splits').insert(splitRows)
     if (splitErr) return NextResponse.json({ error: splitErr.message }, { status: 500 })
+  }
+
+  if (isRecurring && frequency) {
+    await supabase.from('recurring_transactions').insert({
+      user_id: paidBy,
+      category_id: categoryId,
+      type: 'expense',
+      amount: Number(amount),
+      description,
+      frequency,
+      start_date: date ?? new Date().toISOString().split('T')[0],
+      next_date: date ?? new Date().toISOString().split('T')[0],
+      currency: 'EUR',
+    })
   }
 
   return NextResponse.json(tx, { status: 201 })

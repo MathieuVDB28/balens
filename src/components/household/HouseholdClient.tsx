@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import { format } from 'date-fns'
 
@@ -35,6 +36,7 @@ interface HouseholdClientProps {
 }
 
 type Tab = 'members' | 'shared' | 'balance' | 'budgets' | 'consolidated'
+type Frequency = 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly'
 
 // ── Helpers ───────────────────────────────────────────────────────────
 
@@ -357,6 +359,8 @@ function SharedTab({ householdId, members, userId, currency, categories, sharedT
   const [paidBy, setPaidBy] = useState(userId)
   const [splitMode, setSplitMode] = useState<'equal' | 'prorata' | 'custom'>('equal')
   const [customAmounts, setCustomAmounts] = useState<Record<string, string>>({})
+  const [isRecurring, setIsRecurring] = useState(false)
+  const [frequency, setFrequency] = useState<Frequency>('monthly')
 
   const otherMembers = members.filter((m) => m.user_id !== paidBy)
   const equalShare = amount && members.length > 0 ? Number(amount) / members.length : 0
@@ -380,11 +384,11 @@ function SharedTab({ householdId, members, userId, currency, categories, sharedT
       const res = await fetch('/api/household/shared-transactions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ householdId, description: desc, amount: Number(amount), categoryId, date, paidBy, splits }),
+        body: JSON.stringify({ householdId, description: desc, amount: Number(amount), categoryId, date, paidBy, splits, isRecurring, frequency: isRecurring ? frequency : undefined }),
       })
       if (res.ok) {
         toast.success('Dépense ajoutée')
-        setShowForm(false); setDesc(''); setAmount(''); setCategoryId(''); setSplitMode('equal'); setCustomAmounts({})
+        setShowForm(false); setDesc(''); setAmount(''); setCategoryId(''); setSplitMode('equal'); setCustomAmounts({}); setIsRecurring(false)
         onRefresh()
       } else {
         const err = await res.json()
@@ -422,7 +426,11 @@ function SharedTab({ householdId, members, userId, currency, categories, sharedT
               <div className="space-y-1.5">
                 <Label>Catégorie</Label>
                 <Select value={categoryId} onValueChange={(v) => setCategoryId(v ?? '')}>
-                  <SelectTrigger><SelectValue placeholder="Choisir…" /></SelectTrigger>
+                  <SelectTrigger>
+                    <span className={cn('flex flex-1 text-left text-sm', !categoryId && 'text-muted-foreground')}>
+                      {categoryId ? (() => { const c = categories.find((c) => c.id === categoryId); return c ? `${c.icon} ${c.name}` : 'Choisir…' })() : 'Choisir…'}
+                    </span>
+                  </SelectTrigger>
                   <SelectContent>
                     {categories.map((c) => (
                       <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>
@@ -433,7 +441,11 @@ function SharedTab({ householdId, members, userId, currency, categories, sharedT
               <div className="space-y-1.5">
                 <Label>Payé par</Label>
                 <Select value={paidBy} onValueChange={(v) => setPaidBy(v ?? userId)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger>
+                    <span className="flex flex-1 text-left text-sm">
+                      {(() => { const m = members.find((m) => m.user_id === paidBy); return `${m?.user?.name ?? 'Membre'}${paidBy === userId ? ' (vous)' : ''}` })()}
+                    </span>
+                  </SelectTrigger>
                   <SelectContent>
                     {members.map((m) => (
                       <SelectItem key={m.user_id} value={m.user_id}>{m.user?.name ?? 'Membre'}{m.user_id === userId ? ' (vous)' : ''}</SelectItem>
@@ -496,6 +508,33 @@ function SharedTab({ householdId, members, userId, currency, categories, sharedT
                 </div>
               )}
             </div>
+            {/* Récurrence */}
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium">Dépense récurrente</p>
+                <p className="text-xs text-muted-foreground">Se répète automatiquement</p>
+              </div>
+              <Switch checked={isRecurring} onCheckedChange={setIsRecurring} />
+            </div>
+            {isRecurring && (
+              <div className="space-y-1.5">
+                <Label>Fréquence</Label>
+                <Select value={frequency} onValueChange={(v) => setFrequency((v ?? 'monthly') as Frequency)}>
+                  <SelectTrigger>
+                    <span className="flex flex-1 text-left text-sm">
+                      {({ daily: 'Quotidien', weekly: 'Hebdomadaire', biweekly: 'Bi-hebdomadaire', monthly: 'Mensuel', yearly: 'Annuel' })[frequency]}
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="daily">Quotidien</SelectItem>
+                    <SelectItem value="weekly">Hebdomadaire</SelectItem>
+                    <SelectItem value="biweekly">Bi-hebdomadaire</SelectItem>
+                    <SelectItem value="monthly">Mensuel</SelectItem>
+                    <SelectItem value="yearly">Annuel</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="flex gap-2 pt-1">
               <Button variant="outline" className="flex-1" onClick={() => setShowForm(false)}>Annuler</Button>
               <Button className="flex-1 gradient-primary" onClick={handleSubmit} disabled={loading}>
@@ -701,7 +740,11 @@ function BudgetsTab({ householdId, householdBudgets, categories, currency, onRef
               <div className="col-span-2 space-y-1.5">
                 <Label>Catégorie (optionnel)</Label>
                 <Select value={categoryId} onValueChange={(v) => setCategoryId(v ?? '')}>
-                  <SelectTrigger><SelectValue placeholder="Toutes les dépenses" /></SelectTrigger>
+                  <SelectTrigger>
+                    <span className={cn('flex flex-1 text-left text-sm', !categoryId && 'text-muted-foreground')}>
+                      {categoryId ? (() => { const c = categories.find((c) => c.id === categoryId); return c ? `${c.icon} ${c.name}` : 'Toutes les dépenses' })() : 'Toutes les dépenses'}
+                    </span>
+                  </SelectTrigger>
                   <SelectContent>
                     {categories.map((c) => (
                       <SelectItem key={c.id} value={c.id}>{c.icon} {c.name}</SelectItem>

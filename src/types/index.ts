@@ -182,6 +182,66 @@ export interface Alert {
   budget?: Budget
 }
 
+// ── Trips (vacation budget) ──────────────────────────────────────────
+export interface Trip {
+  id: string
+  name: string
+  description: string | null
+  emoji: string
+  start_date: string | null
+  end_date: string | null
+  created_by: string
+  invite_code: string
+  currency: string
+  status: 'active' | 'archived'
+  created_at: string
+}
+
+export interface TripMember {
+  id: string
+  trip_id: string
+  user_id: string | null
+  display_name: string
+  color: string
+  added_by: string
+  joined_at: string
+}
+
+export interface TripExpense {
+  id: string
+  trip_id: string
+  paid_by: string
+  description: string
+  amount: number
+  currency: string
+  category: string
+  date: string
+  notes: string | null
+  created_by: string
+  created_at: string
+  splits?: TripSplit[]
+}
+
+export interface TripSplit {
+  id: string
+  expense_id: string
+  trip_id: string
+  member_id: string
+  amount: number
+}
+
+export interface TripSettlement {
+  id: string
+  trip_id: string
+  from_member: string
+  to_member: string
+  amount: number
+  date: string
+  note: string | null
+  created_by: string
+  created_at: string
+}
+
 // ── Onboarding ───────────────────────────────────────────────────────
 export interface OnboardingData {
   name: string
