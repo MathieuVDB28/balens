@@ -1,5 +1,5 @@
 import { auth } from '@/auth'
-import { createAdminClient } from '@/lib/supabase/server'
+import sql from '@/lib/db'
 import { TransactionList } from '@/components/transactions/TransactionList'
 import { startOfMonth, endOfMonth, format } from 'date-fns'
 import type { Metadata } from 'next'
@@ -14,23 +14,26 @@ export default async function TransactionsPage({
   const session = await auth()
   const userId = session?.user?.id!
 
-  const supabase = createAdminClient()
+  const monthStart = format(startOfMonth(new Date()), 'yyyy-MM-dd')
+  const monthEnd = format(endOfMonth(new Date()), 'yyyy-MM-dd')
 
-  const [{ data: profile }, { data: txRaw }, { data: catRaw }] = await Promise.all([
-    supabase.from('profiles').select('currency').eq('id', userId).single(),
-    supabase
-      .from('transactions')
-      .select('*, category:categories(*)')
-      .eq('user_id', userId)
-      .gte('date', format(startOfMonth(new Date()), 'yyyy-MM-dd'))
-      .lte('date', format(endOfMonth(new Date()), 'yyyy-MM-dd'))
-      .order('date', { ascending: false }),
-    supabase.from('categories').select('*').or(`user_id.eq.${userId},user_id.is.null`),
+  const [profileRows, txRaw, catRaw] = await Promise.all([
+    sql`SELECT currency FROM profiles WHERE id = ${userId}`,
+    sql`
+      SELECT t.*, row_to_json(c.*) AS category
+      FROM transactions t
+      JOIN categories c ON t.category_id = c.id
+      WHERE t.user_id = ${userId}
+        AND t.date >= ${monthStart}::date
+        AND t.date <= ${monthEnd}::date
+      ORDER BY t.date DESC
+    `,
+    sql`SELECT * FROM categories WHERE user_id = ${userId} OR user_id IS NULL`,
   ])
 
-  const currency = profile?.currency ?? 'EUR'
-  const transactions = (txRaw ?? []) as Transaction[]
-  const categories = (catRaw ?? []) as Category[]
+  const currency = (profileRows[0]?.currency ?? 'EUR') as string
+  const transactions = txRaw as unknown as Transaction[]
+  const categories = catRaw as unknown as Category[]
 
   return (
     <TransactionList

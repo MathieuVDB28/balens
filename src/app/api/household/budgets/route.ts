@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
-import { createAdminClient } from '@/lib/supabase/server'
+import sql from '@/lib/db'
 
 export async function GET(req: NextRequest) {
   const session = await auth()
@@ -9,14 +9,12 @@ export async function GET(req: NextRequest) {
   const householdId = req.nextUrl.searchParams.get('householdId')
   if (!householdId) return NextResponse.json({ error: 'Missing householdId' }, { status: 400 })
 
-  const supabase = createAdminClient()
-  const { data, error } = await supabase
-    .from('budget_spending')
-    .select('*')
-    .eq('household_id', householdId)
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data)
+  try {
+    const data = await sql`SELECT * FROM budget_spending WHERE household_id = ${householdId}`
+    return NextResponse.json(data)
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 })
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -25,25 +23,16 @@ export async function POST(req: NextRequest) {
 
   const { householdId, name, amount, period, categoryId, color, alertThreshold } = await req.json()
 
-  const supabase = createAdminClient()
-  const { data, error } = await supabase
-    .from('budgets')
-    .insert({
-      user_id: session.user.id,
-      household_id: householdId,
-      name,
-      amount: Number(amount),
-      currency: 'EUR',
-      period: period ?? 'monthly',
-      category_id: categoryId || null,
-      color: color ?? '#7C3AED',
-      alert_threshold: alertThreshold ?? 80,
-    })
-    .select()
-    .single()
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data, { status: 201 })
+  try {
+    const [data] = await sql`
+      INSERT INTO budgets (user_id, household_id, name, amount, currency, period, category_id, color, alert_threshold)
+      VALUES (${session.user.id}, ${householdId}, ${name}, ${Number(amount)}, 'EUR', ${period ?? 'monthly'}, ${categoryId || null}, ${color ?? '#7C3AED'}, ${alertThreshold ?? 80})
+      RETURNING *
+    `
+    return NextResponse.json(data, { status: 201 })
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 })
+  }
 }
 
 export async function DELETE(req: NextRequest) {
@@ -53,9 +42,10 @@ export async function DELETE(req: NextRequest) {
   const id = req.nextUrl.searchParams.get('id')
   if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 })
 
-  const supabase = createAdminClient()
-  const { error } = await supabase.from('budgets').delete().eq('id', id).eq('user_id', session.user.id)
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json({ success: true })
+  try {
+    await sql`DELETE FROM budgets WHERE id = ${id} AND user_id = ${session.user.id}`
+    return NextResponse.json({ success: true })
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 })
+  }
 }

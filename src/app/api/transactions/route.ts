@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
-import { createAdminClient } from '@/lib/supabase/server'
+import sql from '@/lib/db'
 import { startOfMonth, endOfMonth, subMonths, format } from 'date-fns'
 
 export async function GET(req: NextRequest) {
@@ -32,17 +32,20 @@ export async function GET(req: NextRequest) {
       to = format(endOfMonth(now), 'yyyy-MM-dd')
   }
 
-  const supabase = createAdminClient()
-  const { data, error } = await supabase
-    .from('transactions')
-    .select('*, category:categories(*)')
-    .eq('user_id', session.user.id)
-    .gte('date', from)
-    .lte('date', to)
-    .order('date', { ascending: false })
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data)
+  try {
+    const data = await sql`
+      SELECT t.*, row_to_json(c.*) AS category
+      FROM transactions t
+      JOIN categories c ON t.category_id = c.id
+      WHERE t.user_id = ${session.user.id}
+        AND t.date >= ${from}::date
+        AND t.date <= ${to}::date
+      ORDER BY t.date DESC
+    `
+    return NextResponse.json(data)
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 })
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -50,40 +53,28 @@ export async function POST(req: NextRequest) {
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json()
-  const supabase = createAdminClient()
 
-  const { data, error } = await supabase
-    .from('transactions')
-    .insert({
-      user_id: session.user.id,
-      type: body.type,
-      amount: body.amount,
-      description: body.description,
-      category_id: body.category_id,
-      date: body.date,
-      notes: body.notes ?? null,
-      is_recurring: body.is_recurring ?? false,
-      currency: body.currency ?? 'EUR',
-    })
-    .select('*, category:categories(*)')
-    .single()
+  try {
+    const [data] = await sql`
+      WITH ins AS (
+        INSERT INTO transactions (user_id, type, amount, description, category_id, date, notes, is_recurring, currency)
+        VALUES (${session.user.id}, ${body.type}, ${body.amount}, ${body.description}, ${body.category_id}, ${body.date}, ${body.notes ?? null}, ${body.is_recurring ?? false}, ${body.currency ?? 'EUR'})
+        RETURNING *
+      )
+      SELECT ins.*, row_to_json(c.*) AS category
+      FROM ins
+      JOIN categories c ON ins.category_id = c.id
+    `
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (body.is_recurring && body.frequency) {
+      await sql`
+        INSERT INTO recurring_transactions (user_id, category_id, type, amount, description, frequency, start_date, next_date, currency)
+        VALUES (${session.user.id}, ${body.category_id}, ${body.type}, ${body.amount}, ${body.description}, ${body.frequency}, ${body.date}, ${body.date}, ${body.currency ?? 'EUR'})
+      `
+    }
 
-  // Handle recurring
-  if (body.is_recurring && body.frequency) {
-    await supabase.from('recurring_transactions').insert({
-      user_id: session.user.id,
-      category_id: body.category_id,
-      type: body.type,
-      amount: body.amount,
-      description: body.description,
-      frequency: body.frequency,
-      start_date: body.date,
-      next_date: body.date,
-      currency: body.currency ?? 'EUR',
-    })
+    return NextResponse.json(data, { status: 201 })
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 })
   }
-
-  return NextResponse.json(data, { status: 201 })
 }

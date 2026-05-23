@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
-import { createAdminClient } from '@/lib/supabase/server'
+import sql from '@/lib/db'
 
 export async function DELETE(
   _req: NextRequest,
@@ -10,16 +10,13 @@ export async function DELETE(
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { id } = await params
-  const supabase = createAdminClient()
 
-  const { error } = await supabase
-    .from('investments')
-    .delete()
-    .eq('id', id)
-    .eq('user_id', session.user.id)
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json({ success: true })
+  try {
+    await sql`DELETE FROM investments WHERE id = ${id} AND user_id = ${session.user.id}`
+    return NextResponse.json({ success: true })
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 })
+  }
 }
 
 export async function PATCH(
@@ -31,16 +28,17 @@ export async function PATCH(
 
   const { id } = await params
   const body = await req.json()
-  const supabase = createAdminClient()
 
-  const { data, error } = await supabase
-    .from('investments')
-    .update({ current_price: body.current_price })
-    .eq('id', id)
-    .eq('user_id', session.user.id)
-    .select()
-    .single()
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data)
+  try {
+    const [data] = await sql`
+      UPDATE investments
+      SET current_price = ${body.current_price}
+      WHERE id = ${id} AND user_id = ${session.user.id}
+      RETURNING *
+    `
+    if (!data) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    return NextResponse.json(data)
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 })
+  }
 }

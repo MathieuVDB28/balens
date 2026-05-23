@@ -1,5 +1,5 @@
 import { auth } from '@/auth'
-import { createAdminClient } from '@/lib/supabase/server'
+import sql from '@/lib/db'
 import { BalanceCard } from '@/components/dashboard/BalanceCard'
 import { StatsCard } from '@/components/dashboard/StatsCard'
 import { SpendingChart } from '@/components/dashboard/SpendingChart'
@@ -7,14 +7,12 @@ import { CategoryDonut } from '@/components/dashboard/CategoryDonut'
 import { RecentTransactions } from '@/components/dashboard/RecentTransactions'
 import { BudgetOverview } from '@/components/dashboard/BudgetOverview'
 import { Wallet, PiggyBank, TrendingUp } from 'lucide-react'
-import { formatPercent } from '@/lib/utils'
 import type { Metadata } from 'next'
 import type { Transaction, Budget } from '@/types'
 import { subMonths, startOfMonth, endOfMonth, format } from 'date-fns'
 
 export const metadata: Metadata = { title: 'Dashboard' }
 
-// Generate 6 months of chart data from real transactions
 function buildChartData(transactions: Transaction[]) {
   const months = Array.from({ length: 6 }, (_, i) => {
     const d = subMonths(new Date(), 5 - i)
@@ -41,63 +39,53 @@ function buildChartData(transactions: Transaction[]) {
 export default async function DashboardPage({ params }: PageProps<'/[locale]/dashboard'>) {
   const { locale } = await params
   const session = await auth()
-  const userId = session?.user?.id
+  const userId = session?.user?.id!
 
-  const supabase = createAdminClient()
-
-  // Fetch profile for currency
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('currency')
-    .eq('id', userId!)
-    .single()
-  const currency = profile?.currency ?? 'EUR'
-
-  // Current month boundaries
   const now = new Date()
   const monthStart = format(startOfMonth(now), 'yyyy-MM-dd')
   const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd')
-
-  // Fetch last 6 months of transactions + splits (to compute payer's prorata share)
   const sixMonthsAgo = format(subMonths(now, 5), 'yyyy-MM-01')
-  const { data: allTransactions } = await supabase
-    .from('transactions')
-    .select('*, category:categories(*), splits:transaction_splits(amount)')
-    .eq('user_id', userId!)
-    .gte('date', sixMonthsAgo)
-    .order('date', { ascending: false })
+
+  const [profileRows, allTransactions, budgetsRaw, investments] = await Promise.all([
+    sql`SELECT currency FROM profiles WHERE id = ${userId}`,
+    sql`
+      SELECT t.*, row_to_json(c.*) AS category,
+        COALESCE(
+          json_agg(json_build_object('amount', ts.amount)) FILTER (WHERE ts.id IS NOT NULL),
+          '[]'::json
+        ) AS splits
+      FROM transactions t
+      JOIN categories c ON t.category_id = c.id
+      LEFT JOIN transaction_splits ts ON ts.transaction_id = t.id
+      WHERE t.user_id = ${userId} AND t.date >= ${sixMonthsAgo}::date
+      GROUP BY t.id, c.id
+      ORDER BY t.date DESC
+    `,
+    sql`SELECT * FROM budget_spending WHERE user_id = ${userId}`,
+    sql`SELECT quantity, purchase_price, current_price FROM investments WHERE user_id = ${userId}`,
+  ])
+
+  const currency = (profileRows[0]?.currency ?? 'EUR') as string
 
   type TxWithSplits = Transaction & { splits?: { amount: number }[] }
-  const transactions = (allTransactions ?? []) as TxWithSplits[]
+  const transactions = allTransactions as unknown as TxWithSplits[]
 
-  // For household transactions, the user paid the full bill but only owes their share.
-  // Payer's share = total amount − sum of what other members owe (their splits).
   function effectiveAmount(tx: TxWithSplits): number {
     if (!tx.household_id) return Number(tx.amount)
     const debtorTotal = (tx.splits ?? []).reduce((s, sp) => s + Number(sp.amount), 0)
     return Math.max(0, Number(tx.amount) - debtorTotal)
   }
 
-  // Monthly stats (personal + payer's share of household)
-  const thisMonth = transactions.filter(
-    (t) => t.date >= monthStart && t.date <= monthEnd
-  )
-  const monthlyIncome = thisMonth
-    .filter((t) => t.type === 'income')
-    .reduce((s, t) => s + effectiveAmount(t), 0)
-  const monthlyExpenses = thisMonth
-    .filter((t) => t.type === 'expense')
-    .reduce((s, t) => s + effectiveAmount(t), 0)
+  const thisMonth = transactions.filter((t) => t.date >= monthStart && t.date <= monthEnd)
+  const monthlyIncome = thisMonth.filter((t) => t.type === 'income').reduce((s, t) => s + effectiveAmount(t), 0)
+  const monthlyExpenses = thisMonth.filter((t) => t.type === 'expense').reduce((s, t) => s + effectiveAmount(t), 0)
   const balance = monthlyIncome - monthlyExpenses
-  const savingsRate =
-    monthlyIncome > 0 ? ((monthlyIncome - monthlyExpenses) / monthlyIncome) * 100 : 0
+  const savingsRate = monthlyIncome > 0 ? ((monthlyIncome - monthlyExpenses) / monthlyIncome) * 100 : 0
 
-  // Chart data — use effective amounts so household expenses appear as the user's share
   const chartData = buildChartData(
     transactions.map((tx) => ({ ...tx, amount: effectiveAmount(tx) })) as Transaction[]
   )
 
-  // Category spending (this month, effective amounts)
   const categoryMap = new Map<string, { name: string; amount: number; color: string; icon: string }>()
   for (const tx of thisMonth.filter((t) => t.type === 'expense')) {
     const cat = tx.category
@@ -110,36 +98,23 @@ export default async function DashboardPage({ params }: PageProps<'/[locale]/das
   }
   const categoryData = [...categoryMap.values()].sort((a, b) => b.amount - a.amount)
 
-  // Budgets with spending
-  const { data: budgetsRaw } = await supabase
-    .from('budget_spending')
-    .select('*')
-    .eq('user_id', userId!)
-
-  const budgets: Budget[] = (budgetsRaw ?? []).map((b: Record<string, unknown>) => ({
+  const budgets: Budget[] = budgetsRaw.map((b: Record<string, unknown>) => ({
     ...b,
     spent: Number(b.spent),
     remaining: Number(b.remaining),
     percentage: Number(b.percentage),
   })) as Budget[]
 
-  // Portfolio value
-  const { data: investments } = await supabase
-    .from('investments')
-    .select('quantity, purchase_price, current_price')
-    .eq('user_id', userId!)
-  const portfolioValue = (investments ?? []).reduce(
-    (s: number, i: { quantity: number; current_price: number }) => s + i.quantity * i.current_price,
+  const portfolioValue = investments.reduce(
+    (s, i: Record<string, unknown>) => s + Number(i.quantity) * Number(i.current_price),
     0
   )
 
   const recentTransactions = transactions.slice(0, 8)
-
   const name = session?.user?.name?.split(' ')[0] ?? 'there'
 
   return (
     <div className="space-y-6 max-w-6xl">
-      {/* Greeting */}
       <div>
         <h1 className="text-2xl lg:text-3xl font-bold">
           Hey, {name} 👋
@@ -149,7 +124,6 @@ export default async function DashboardPage({ params }: PageProps<'/[locale]/das
         </p>
       </div>
 
-      {/* Balance hero card */}
       <BalanceCard
         balance={balance}
         monthlyIncome={monthlyIncome}
@@ -159,7 +133,6 @@ export default async function DashboardPage({ params }: PageProps<'/[locale]/das
         savingsRate={savingsRate}
       />
 
-      {/* Stats row */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <StatsCard
           title="Savings rate"
@@ -181,7 +154,6 @@ export default async function DashboardPage({ params }: PageProps<'/[locale]/das
         />
       </div>
 
-      {/* Charts row */}
       <div className="grid lg:grid-cols-5 gap-4">
         <div className="lg:col-span-3">
           <SpendingChart data={chartData} currency={currency} locale={locale} />
@@ -196,7 +168,6 @@ export default async function DashboardPage({ params }: PageProps<'/[locale]/das
         </div>
       </div>
 
-      {/* Bottom row */}
       <div className="grid lg:grid-cols-2 gap-4">
         <RecentTransactions
           transactions={recentTransactions}

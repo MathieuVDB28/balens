@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase/server'
+import sql from '@/lib/db'
 import { generateInviteCode } from '@/lib/utils'
 
 export async function POST(req: NextRequest) {
@@ -7,60 +7,47 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     const { userId, name, currency, householdType, householdName, inviteCode } = body
 
-    const supabase = createAdminClient()
-
-    // Update user name
     if (name) {
-      await supabase.from('users').update({ name }).eq('id', userId)
+      await sql`UPDATE users SET name = ${name} WHERE id = ${userId}`
     }
 
     let householdId: string | null = null
 
     if (householdType === 'create' && householdName) {
-      const { data: hh } = await supabase
-        .from('households')
-        .insert({
-          name: householdName,
-          created_by: userId,
-          invite_code: generateInviteCode(),
-        })
-        .select('id')
-        .single()
-
+      const [hh] = await sql`
+        INSERT INTO households (name, created_by, invite_code)
+        VALUES (${householdName}, ${userId}, ${generateInviteCode()})
+        RETURNING id
+      `
       if (hh) {
         householdId = hh.id
-        await supabase.from('household_members').insert({
-          household_id: hh.id,
-          user_id: userId,
-          role: 'owner',
-        })
+        await sql`
+          INSERT INTO household_members (household_id, user_id, role)
+          VALUES (${hh.id}, ${userId}, 'owner')
+        `
       }
     } else if (householdType === 'join' && inviteCode) {
-      const { data: hh } = await supabase
-        .from('households')
-        .select('id')
-        .eq('invite_code', inviteCode.toUpperCase())
-        .single()
-
+      const [hh] = await sql`SELECT id FROM households WHERE invite_code = ${inviteCode.toUpperCase()}`
       if (hh) {
         householdId = hh.id
-        await supabase.from('household_members').insert({
-          household_id: hh.id,
-          user_id: userId,
-          role: 'member',
-        })
+        await sql`
+          INSERT INTO household_members (household_id, user_id, role)
+          VALUES (${hh.id}, ${userId}, 'member')
+          ON CONFLICT DO NOTHING
+        `
       }
     }
 
-    // Upsert profile
-    await supabase.from('profiles').upsert({
-      id: userId,
-      currency: currency ?? 'EUR',
-      locale: 'en',
-      onboarding_completed: true,
-      household_id: householdId,
-      updated_at: new Date().toISOString(),
-    })
+    await sql`
+      INSERT INTO profiles (id, currency, locale, onboarding_completed, household_id, updated_at)
+      VALUES (${userId}, ${currency ?? 'EUR'}, 'en', true, ${householdId}, NOW())
+      ON CONFLICT (id) DO UPDATE SET
+        currency = EXCLUDED.currency,
+        locale = EXCLUDED.locale,
+        onboarding_completed = EXCLUDED.onboarding_completed,
+        household_id = EXCLUDED.household_id,
+        updated_at = EXCLUDED.updated_at
+    `
 
     return NextResponse.json({ success: true })
   } catch {

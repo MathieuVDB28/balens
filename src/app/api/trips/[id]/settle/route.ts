@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/auth'
-import { createAdminClient } from '@/lib/supabase/server'
+import sql from '@/lib/db'
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
@@ -13,29 +13,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!fromMember || !toMember || !amount) {
     return NextResponse.json({ error: 'fromMember, toMember et amount requis' }, { status: 400 })
   }
-
   if (fromMember === toMember) {
     return NextResponse.json({ error: 'Impossible de régler avec soi-même' }, { status: 400 })
   }
 
-  const supabase = createAdminClient()
-
-  const { data, error } = await supabase
-    .from('trip_settlements')
-    .insert({
-      trip_id: tripId,
-      from_member: fromMember,
-      to_member: toMember,
-      amount: Math.round(Number(amount) * 100) / 100,
-      date: date ?? new Date().toISOString().split('T')[0],
-      note: note || null,
-      created_by: userId,
-    })
-    .select()
-    .single()
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data, { status: 201 })
+  try {
+    const [data] = await sql`
+      INSERT INTO trip_settlements (trip_id, from_member, to_member, amount, date, note, created_by)
+      VALUES (${tripId}, ${fromMember}, ${toMember}, ${Math.round(Number(amount) * 100) / 100}, ${date ?? new Date().toISOString().split('T')[0]}, ${note || null}, ${userId})
+      RETURNING *
+    `
+    return NextResponse.json(data, { status: 201 })
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 })
+  }
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -45,7 +36,10 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   const settlementId = req.nextUrl.searchParams.get('settlementId')
   if (!settlementId) return NextResponse.json({ error: 'settlementId requis' }, { status: 400 })
 
-  const supabase = createAdminClient()
-  await supabase.from('trip_settlements').delete().eq('id', settlementId).eq('trip_id', tripId)
-  return NextResponse.json({ ok: true })
+  try {
+    await sql`DELETE FROM trip_settlements WHERE id = ${settlementId} AND trip_id = ${tripId}`
+    return NextResponse.json({ ok: true })
+  } catch (e) {
+    return NextResponse.json({ error: String(e) }, { status: 500 })
+  }
 }

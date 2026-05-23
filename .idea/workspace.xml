@@ -4,7 +4,40 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="49b668ae-870a-4fa6-80ec-a5858fba77ac" name="Changes" comment="" />
+    <list default="true" id="49b668ae-870a-4fa6-80ec-a5858fba77ac" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/[locale]/(app)/budgets/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/[locale]/(app)/budgets/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/[locale]/(app)/dashboard/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/[locale]/(app)/dashboard/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/[locale]/(app)/household/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/[locale]/(app)/household/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/[locale]/(app)/investments/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/[locale]/(app)/investments/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/[locale]/(app)/reports/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/[locale]/(app)/reports/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/[locale]/(app)/transactions/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/[locale]/(app)/transactions/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/[locale]/(app)/trips/[id]/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/[locale]/(app)/trips/[id]/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/[locale]/(app)/trips/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/[locale]/(app)/trips/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/auth/register/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/auth/register/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/budgets/[id]/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/budgets/[id]/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/budgets/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/budgets/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/household/budgets/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/household/budgets/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/household/contribution/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/household/contribution/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/household/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/household/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/household/settle/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/household/settle/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/household/shared-transactions/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/household/shared-transactions/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/investments/[id]/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/investments/[id]/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/investments/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/investments/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/onboarding/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/onboarding/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/transactions/[id]/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/transactions/[id]/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/transactions/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/transactions/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/trips/[id]/expenses/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/trips/[id]/expenses/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/trips/[id]/members/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/trips/[id]/members/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/trips/[id]/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/trips/[id]/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/trips/[id]/settle/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/trips/[id]/settle/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/trips/join/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/trips/join/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/trips/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/trips/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/auth.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/auth.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/lib/supabase/client.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/lib/supabase/server.ts" beforeDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -16,10 +49,10 @@
   <component name="PackageJsonUpdateNotifier">
     <dismissed value="$PROJECT_DIR$/package.json" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 7,
-  "fromUser": false
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 7,
+  &quot;fromUser&quot;: false
+}</component>
   <component name="ProjectId" id="3C8OuZmL40kVP5U1OYHkEG4Zfdj" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -31,6 +64,7 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "git-widget-placeholder": "main",
     "js.debugger.nextJs.config.created.client": "true",
@@ -80,6 +114,7 @@
       <option name="presentableId" value="Default" />
       <updated>1775763955810</updated>
       <workItem from="1775763959017" duration="2959000" />
+      <workItem from="1779537214414" duration="120000" />
     </task>
     <servers />
   </component>

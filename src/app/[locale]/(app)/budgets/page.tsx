@@ -1,5 +1,5 @@
 import { auth } from '@/auth'
-import { createAdminClient } from '@/lib/supabase/server'
+import sql from '@/lib/db'
 import { BudgetsClient } from '@/components/budgets/BudgetsClient'
 import type { Metadata } from 'next'
 import type { Budget, Category } from '@/types'
@@ -11,21 +11,20 @@ export default async function BudgetsPage({ params }: PageProps<'/[locale]/budge
   const session = await auth()
   const userId = session?.user?.id!
 
-  const supabase = createAdminClient()
-  const [{ data: profile }, { data: budgetsRaw }, { data: catRaw }] = await Promise.all([
-    supabase.from('profiles').select('currency').eq('id', userId).single(),
-    supabase.from('budget_spending').select('*').eq('user_id', userId),
-    supabase.from('categories').select('*').eq('type', 'expense').or(`user_id.eq.${userId},user_id.is.null`),
+  const [profileRows, budgetsRaw, catRaw] = await Promise.all([
+    sql`SELECT currency FROM profiles WHERE id = ${userId}`,
+    sql`SELECT * FROM budget_spending WHERE user_id = ${userId}`,
+    sql`SELECT * FROM categories WHERE type = 'expense' AND (user_id = ${userId} OR user_id IS NULL)`,
   ])
 
-  const currency = profile?.currency ?? 'EUR'
-  const budgets: Budget[] = (budgetsRaw ?? []).map((b: Record<string, unknown>) => ({
+  const currency = (profileRows[0]?.currency ?? 'EUR') as string
+  const budgets: Budget[] = budgetsRaw.map((b: Record<string, unknown>) => ({
     ...b,
     spent: Number(b.spent),
     remaining: Number(b.remaining),
     percentage: Number(b.percentage),
   })) as Budget[]
-  const categories = (catRaw ?? []) as Category[]
+  const categories = catRaw as unknown as Category[]
 
   return (
     <BudgetsClient

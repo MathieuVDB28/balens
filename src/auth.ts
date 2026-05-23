@@ -1,10 +1,15 @@
 import NextAuth from 'next-auth'
 import Google from 'next-auth/providers/google'
 import Credentials from 'next-auth/providers/credentials'
-import { SupabaseAdapter } from '@auth/supabase-adapter'
-import { createClient } from '@/lib/supabase/server'
+import PostgresAdapter from '@auth/pg-adapter'
+import { Pool } from 'pg'
+import sql from '@/lib/db'
 import { z } from 'zod'
 import * as bcrypt from 'bcryptjs'
+
+const globalForPool = globalThis as unknown as { pgPool: Pool }
+const pool = globalForPool.pgPool ?? new Pool({ connectionString: process.env.DATABASE_URL })
+if (process.env.NODE_ENV !== 'production') globalForPool.pgPool = pool
 
 const credentialsSchema = z.object({
   email: z.string().email(),
@@ -13,10 +18,7 @@ const credentialsSchema = z.object({
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
-  adapter: SupabaseAdapter({
-    url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'http://localhost:54321',
-    secret: process.env.SUPABASE_SERVICE_ROLE_KEY ?? 'placeholder',
-  }),
+  adapter: PostgresAdapter(pool),
   providers: [
     Google({
       clientId: process.env.AUTH_GOOGLE_ID!,
@@ -32,23 +34,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = credentialsSchema.safeParse(credentials)
         if (!parsed.success) return null
 
-        const supabase = await createClient()
-        const { data: user } = await supabase
-          .from('users')
-          .select('id, email, name, image, password_hash')
-          .eq('email', parsed.data.email)
-          .single()
+        const [user] = await sql`
+          SELECT id, email, name, image, password_hash
+          FROM users
+          WHERE email = ${parsed.data.email}
+        `
 
         if (!user?.password_hash) return null
 
-        const valid = await bcrypt.compare(parsed.data.password, user.password_hash)
+        const valid = await bcrypt.compare(parsed.data.password, user.password_hash as string)
         if (!valid) return null
 
         return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          image: user.image,
+          id: user.id as string,
+          email: user.email as string,
+          name: user.name as string,
+          image: user.image as string | null,
         }
       },
     }),

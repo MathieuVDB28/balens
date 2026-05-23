@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import bcrypt from 'bcryptjs'
-import { createClient } from '@/lib/supabase/server'
+import sql from '@/lib/db'
 
 const schema = z.object({
   name: z.string().min(2),
@@ -14,30 +14,17 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     const data = schema.parse(body)
 
-    const supabase = await createClient()
-
-    // Check if user already exists
-    const { data: existing } = await supabase
-      .from('users')
-      .select('id')
-      .eq('email', data.email)
-      .single()
-
+    const [existing] = await sql`SELECT id FROM users WHERE email = ${data.email}`
     if (existing) {
       return NextResponse.json({ error: 'Email already in use' }, { status: 400 })
     }
 
     const passwordHash = await bcrypt.hash(data.password, 12)
 
-    const { error } = await supabase.from('users').insert({
-      name: data.name,
-      email: data.email,
-      password_hash: passwordHash,
-    })
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
-    }
+    await sql`
+      INSERT INTO users (name, email, password_hash)
+      VALUES (${data.name}, ${data.email}, ${passwordHash})
+    `
 
     return NextResponse.json({ success: true })
   } catch (err) {

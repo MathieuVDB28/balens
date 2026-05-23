@@ -1,5 +1,5 @@
 import { auth } from '@/auth'
-import { createAdminClient } from '@/lib/supabase/server'
+import sql from '@/lib/db'
 import { InvestmentsClient } from '@/components/investments/InvestmentsClient'
 import type { Metadata } from 'next'
 import type { Investment } from '@/types'
@@ -11,14 +11,13 @@ export default async function InvestmentsPage({ params }: PageProps<'/[locale]/i
   const session = await auth()
   const userId = session?.user?.id!
 
-  const supabase = createAdminClient()
-  const [{ data: profile }, { data: investmentsRaw }] = await Promise.all([
-    supabase.from('profiles').select('currency').eq('id', userId).single(),
-    supabase.from('investments').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
+  const [profileRows, investmentsRaw] = await Promise.all([
+    sql`SELECT currency FROM profiles WHERE id = ${userId}`,
+    sql`SELECT * FROM investments WHERE user_id = ${userId} ORDER BY created_at DESC`,
   ])
 
-  const currency = profile?.currency ?? 'EUR'
-  const investments: Investment[] = (investmentsRaw ?? []).map((inv: Record<string, unknown>) => ({
+  const currency = (profileRows[0]?.currency ?? 'EUR') as string
+  const investments: Investment[] = investmentsRaw.map((inv: Record<string, unknown>) => ({
     ...inv,
     current_value: Number(inv.quantity) * Number(inv.current_price),
     gain_loss: (Number(inv.current_price) - Number(inv.purchase_price)) * Number(inv.quantity),
