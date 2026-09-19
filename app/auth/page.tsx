@@ -1,11 +1,31 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import { signIn } from "next-auth/react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
+/**
+ * useSearchParams needs a Suspense boundary for this page to stay
+ * prerendered — without it the whole route turns dynamic.
+ */
 export default function AuthPage() {
+  return (
+    <Suspense>
+      <AuthForm />
+    </Suspense>
+  )
+}
+
+function AuthForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  // Where to land after logging in — an invitation link, normally.
+  const rawCallback = searchParams.get("callbackUrl")
+  // Only same-origin paths: an open redirect here would be a phishing gift.
+  const callbackUrl =
+    rawCallback && rawCallback.startsWith("/") && !rawCallback.startsWith("//")
+      ? rawCallback
+      : "/dashboard"
   const [isLogin, setIsLogin] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
@@ -20,9 +40,6 @@ export default function AuthPage() {
     password: "",
     confirmPassword: "",
     firstName: "",
-    lastName: "",
-    gender: "",
-    age: "",
   })
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -40,9 +57,9 @@ export default function AuthPage() {
       if (result?.error) {
         setError("Invalid email or password")
       } else {
-        router.push("/dashboard")
+        router.push(callbackUrl)
       }
-    } catch (err) {
+    } catch {
       setError("An error occurred during login")
     } finally {
       setLoading(false)
@@ -61,18 +78,6 @@ export default function AuthPage() {
       return
     }
 
-    if (!signupData.gender) {
-      setError("Please select a gender")
-      setLoading(false)
-      return
-    }
-
-    if (!signupData.age || parseInt(signupData.age) < 0) {
-      setError("Please enter a valid age")
-      setLoading(false)
-      return
-    }
-
     try {
       const response = await fetch("/api/signup", {
         method: "POST",
@@ -83,9 +88,6 @@ export default function AuthPage() {
           email: signupData.email,
           password: signupData.password,
           firstName: signupData.firstName,
-          lastName: signupData.lastName,
-          gender: signupData.gender,
-          age: parseInt(signupData.age),
         }),
       })
 
@@ -102,17 +104,22 @@ export default function AuthPage() {
         if (result?.error) {
           setError("Account created but login failed. Please try logging in.")
         } else {
-          router.push("/dashboard")
+          router.push(callbackUrl)
         }
       } else {
         setError(data.error || "Failed to create account")
       }
-    } catch (err) {
+    } catch {
       setError("An error occurred during signup")
     } finally {
       setLoading(false)
     }
   }
+
+  // 44px is the recommended touch target; px-4 py-2 alone left these at ~42.
+  const fieldClass =
+    "w-full min-h-[44px] px-4 py-2 bg-secondary border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+  const labelClass = "block text-sm font-medium text-foreground mb-2"
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
@@ -146,7 +153,7 @@ export default function AuthPage() {
           <div className="flex gap-2 mb-6 bg-secondary rounded-lg p-1">
             <button
               onClick={() => setIsLogin(true)}
-              className={`flex-1 py-2 px-4 rounded-md font-medium transition-all ${
+              className={`flex-1 min-h-[44px] px-4 rounded-md font-medium transition-all ${
                 isLogin
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
@@ -156,18 +163,18 @@ export default function AuthPage() {
             </button>
             <button
               onClick={() => setIsLogin(false)}
-              className={`flex-1 py-2 px-4 rounded-md font-medium transition-all ${
+              className={`flex-1 min-h-[44px] px-4 rounded-md font-medium transition-all ${
                 !isLogin
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Sign Up
+              Sign up
             </button>
           </div>
 
           {error && (
-            <div className="mb-4 p-3 bg-destructive/10 border border-destructive/50 rounded-lg text-destructive text-sm">
+            <div role="alert" className="mb-4 p-3 bg-destructive/10 border border-destructive/50 rounded-lg text-destructive text-sm">
               {error}
             </div>
           )}
@@ -176,30 +183,34 @@ export default function AuthPage() {
           {isLogin ? (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label htmlFor="login-email" className={labelClass}>
                   Email
                 </label>
                 <input
+                  id="login-email"
                   type="email"
+                  autoComplete="email"
                   value={loginData.email}
                   onChange={(e) =>
                     setLoginData({ ...loginData, email: e.target.value })
                   }
-                  className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                  className={fieldClass}
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label htmlFor="login-password" className={labelClass}>
                   Password
                 </label>
                 <input
+                  id="login-password"
                   type="password"
+                  autoComplete="current-password"
                   value={loginData.password}
                   onChange={(e) =>
                     setLoginData({ ...loginData, password: e.target.value })
                   }
-                  className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                  className={fieldClass}
                   required
                 />
               </div>
@@ -208,117 +219,72 @@ export default function AuthPage() {
                 disabled={loading}
                 className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? "Logging in..." : "Login"}
+                {loading ? "Logging in…" : "Login"}
               </button>
             </form>
           ) : (
             /* Signup Form */
             <form onSubmit={handleSignup} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    First Name
-                  </label>
-                  <input
-                    type="text"
-                    value={signupData.firstName}
-                    onChange={(e) =>
-                      setSignupData({ ...signupData, firstName: e.target.value })
-                    }
-                    className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    Last Name
-                  </label>
-                  <input
-                    type="text"
-                    value={signupData.lastName}
-                    onChange={(e) =>
-                      setSignupData({ ...signupData, lastName: e.target.value })
-                    }
-                    className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
-                    required
-                  />
-                </div>
+              <div>
+                <label htmlFor="signup-first-name" className={labelClass}>
+                  First name
+                </label>
+                <input
+                  id="signup-first-name"
+                  type="text"
+                  value={signupData.firstName}
+                  onChange={(e) =>
+                    setSignupData({ ...signupData, firstName: e.target.value })
+                  }
+                  className={fieldClass}
+                  autoComplete="given-name"
+                  required
+                />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label htmlFor="signup-email" className={labelClass}>
                   Email
                 </label>
                 <input
+                  id="signup-email"
                   type="email"
                   value={signupData.email}
                   onChange={(e) =>
                     setSignupData({ ...signupData, email: e.target.value })
                   }
-                  className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                  className={fieldClass}
+                  autoComplete="email"
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    Gender
-                  </label>
-                  <select
-                    value={signupData.gender}
-                    onChange={(e) =>
-                      setSignupData({ ...signupData, gender: e.target.value })
-                    }
-                    className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
-                    required
-                  >
-                    <option value="">Select</option>
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    Age
-                  </label>
-                  <input
-                    type="number"
-                    value={signupData.age}
-                    onChange={(e) =>
-                      setSignupData({ ...signupData, age: e.target.value })
-                    }
-                    min="0"
-                    max="150"
-                    className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
-                    required
-                  />
-                </div>
-              </div>
-
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label htmlFor="signup-password" className={labelClass}>
                   Password
                 </label>
                 <input
+                  id="signup-password"
                   type="password"
+                  autoComplete="new-password"
                   value={signupData.password}
                   onChange={(e) =>
                     setSignupData({ ...signupData, password: e.target.value })
                   }
-                  className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                  className={fieldClass}
                   required
-                  minLength={6}
+                  minLength={8}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  Confirm Password
+                <label htmlFor="signup-confirm-password" className={labelClass}>
+                  Confirm password
                 </label>
                 <input
+                  id="signup-confirm-password"
                   type="password"
+                  autoComplete="new-password"
                   value={signupData.confirmPassword}
                   onChange={(e) =>
                     setSignupData({
@@ -326,9 +292,9 @@ export default function AuthPage() {
                       confirmPassword: e.target.value,
                     })
                   }
-                  className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+                  className={fieldClass}
                   required
-                  minLength={6}
+                  minLength={8}
                 />
               </div>
 
@@ -337,7 +303,7 @@ export default function AuthPage() {
                 disabled={loading}
                 className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? "Creating account..." : "Create Account"}
+                {loading ? "Creating account…" : "Create account"}
               </button>
             </form>
           )}
@@ -347,7 +313,7 @@ export default function AuthPage() {
         <div className="text-center mt-6">
           <button
             onClick={() => router.push("/")}
-            className="text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex items-center justify-center min-h-[44px] px-4 text-muted-foreground hover:text-foreground transition-colors"
           >
             Back to home
           </button>

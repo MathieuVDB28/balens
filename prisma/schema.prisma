@@ -11,13 +11,126 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  password  String
-  firstName String
-  lastName  String
-  gender    String
-  age       Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String        @id @default(cuid())
+  email        String        @unique
+  password     String
+  // Only what the app actually uses. lastName, gender and age were collected
+  // and never read anywhere: data minimisation says they shouldn't be stored.
+  firstName    String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  categories   Category[]
+  transactions Transaction[]
+
+  memberships       HouseholdMember[]
+  sentInvitations   HouseholdInvitation[] @relation("InvitationSender")
+  transactionShares TransactionShare[]
+}
+
+model Household {
+  id           String   @id @default(cuid())
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  members      HouseholdMember[]
+  invitations  HouseholdInvitation[]
+  categories   Category[]
+  transactions Transaction[]
+}
+
+model HouseholdMember {
+  id          String    @id @default(cuid())
+  role        String    @default("member") // "admin" or "member"
+  joinedAt    DateTime  @default(now())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([householdId, userId])
+  @@index([userId])
+}
+
+model HouseholdInvitation {
+  id          String    @id @default(cuid())
+  email       String
+  role        String    @default("member")
+  // The token is mailed; only its hash is stored, so a database read doesn't
+  // hand over working invitations.
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  invitedById String
+  invitedBy   User      @relation("InvitationSender", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  // One live invitation per address per household; re-inviting replaces it.
+  @@unique([householdId, email])
+  @@index([email])
+}
+
+/// A category belongs to exactly one owner: a user (personal) or a household
+/// (shared). Exactly one of userId / householdId is set — see lib/household.ts.
+model Category {
+  id           String        @id @default(cuid())
+  name         String
+  type         String        // "income" or "expense"
+  color        String        @default("#9D4EDD")
+  icon         String?
+  userId       String?
+  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  householdId  String?
+  household    Household?    @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  // Name alone would forbid a "Freelance" income category next to a
+  // "Freelance" expense one. They are different categories.
+  // Postgres treats NULLs as distinct, so a personal row (householdId NULL)
+  // never collides with a shared one and vice versa.
+  @@unique([userId, name, type])
+  @@unique([householdId, name, type])
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  // Binary floats drift once you start summing them. Money is exact.
+  amount      Decimal  @db.Decimal(12, 2)
+  type        String   // "income" or "expense"
+  description String
+  date        DateTime @default(now())
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  // The payer. On a household transaction this is who put the money in.
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Set when the transaction belongs to a household's shared budget.
+  householdId String?
+  household   Household? @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  shares      TransactionShare[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, date])
+  @@index([categoryId])
+  @@index([householdId, date])
+}
+
+/// What each member owes on a shared transaction. The payer is the
+/// transaction's userId; the shares say how the amount is divided. Balance of a
+/// member = what they paid − the sum of their shares.
+model TransactionShare {
+  id            String      @id @default(cuid())
+  amount        Decimal     @db.Decimal(12, 2)
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([transactionId, userId])
+  @@index([userId])
 }

@@ -1,24 +1,30 @@
 {
   "name": "Balens - Budget Management",
   "short_name": "Balens",
-  "description": "Take control of your finances with comprehensive budget management, household tracking, and investment portfolio monitoring.",
-  "start_url": "/",
+  "description": "Track your income and expenses, and see where your money goes.",
+  "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#0a0613",
-  "theme_color": "#a855f7",
+  "background_color": "#F9F8FB",
+  "theme_color": "#5C20E9",
   "orientation": "portrait-primary",
   "icons": [
     {
       "src": "/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

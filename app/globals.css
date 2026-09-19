@@ -1,31 +1,91 @@
 @import "tailwindcss";
 
+/*
+ * Two appearances, one ramp.
+ *
+ * The elevation step is what makes a card exist — background → card →
+ * surface-2 moves 5 points of HSL lightness, then 5 again. The border is back
+ * to being a detail instead of the only thing holding a group together.
+ * Contrast ratios in the comments are measured against --card.
+ */
+
 :root {
-  --background: 253 43% 3%;
-  --foreground: 253 31% 98%;
-  --muted: 253 7% 13%;
-  --muted-foreground: 253 13% 63%;
-  --popover: 253 43% 3%;
-  --popover-foreground: 253 31% 98%;
-  --card: 253 43% 4%;
-  --card-foreground: 253 31% 99%;
-  --border: 215 27.9% 16.9%;
-  --input: 215 27.9% 16.9%;
-  --primary: 253 91% 58%;
-  --primary-foreground: 253 91% 98%;
-  --secondary: 253 7% 9%;
-  --secondary-foreground: 253 7% 69%;
-  --accent: 253 13% 14%;
-  --accent-foreground: 253 13% 74%;
-  --destructive: 339.2 90.36% 51.18%;
+  color-scheme: light;
+
+  --background:           260 27.3% 97.8%;
+  --card:                   0 0% 100%;
+  --card-foreground:      251.2 28.6% 11.0%;
+  --popover:                0 0% 100%;
+  --popover-foreground:   251.2 28.6% 11.0%;
+
+  /* one step above the card: rows, inputs, wells sit on top of it, not under */
+  --secondary:            252 23.8% 95.9%;
+  --secondary-foreground: 252 10.3% 38.0%;
+  --muted:                252 23.8% 95.9%;
+  --muted-foreground:     252 10.3% 38.0%;    /*  6.95:1 */
+  --accent:               252 23.8% 95.9%;
+  --accent-foreground:    251.2 28.6% 11.0%;
+
+  --foreground:           251.2 28.6% 11.0%;  /* 18.07:1 */
+  --border:               253.3 19.1% 90.8%;
+  --input:                253.3 19.1% 90.8%;
+
+  /* the violet is the colour of interaction now: action, active nav, focus */
+  --primary:              257.9 82.0% 52.0%;  /*  7.40:1 */
+  --primary-foreground:     0 0% 100%;
+  --ring:                 257.9 82.0% 52.0%;
+
+  /* reserved for the balance, and for nothing else */
+  --positive:             161.7 80.4% 28.0%;  /*  4.86:1 */
+  --negative:              10.1 74.1% 43.9%;  /*  5.35:1 */
+  --destructive:           10.1 74.1% 43.9%;
   --destructive-foreground: 0 0% 100%;
-  --ring: 253 91% 58%;
-  --chart-1: 253 91% 58%;
-  --chart-2: 253 7% 9%;
-  --chart-3: 253 13% 14%;
-  --chart-4: 253 7% 12%;
-  --chart-5: 253 94% 58%;
+
+  --chart-1:              257.9 82.0% 52.0%;
+  --chart-2:              161.7 80.4% 28.0%;
+  --chart-3:               10.1 74.1% 43.9%;
+  --chart-4:              252 10.3% 38.0%;
+  --chart-5:              253.3 19.1% 90.8%;
+
   --radius: 0.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --background:           253.3 29.0% 6.1%;
+    --card:                 252.9 25.0% 11.0%;
+    --card-foreground:      240 20.0% 97.1%;
+    --popover:              252.9 25.0% 11.0%;
+    --popover-foreground:   240 20.0% 97.1%;
+
+    --secondary:            251.2 19.5% 16.1%;
+    --secondary-foreground: 252.6 14.3% 73.9%;
+    --muted:                251.2 19.5% 16.1%;
+    --muted-foreground:     252.6 14.3% 73.9%;  /*  8.78:1 */
+    --accent:               251.2 19.5% 16.1%;
+    --accent-foreground:    240 20.0% 97.1%;
+
+    --foreground:           240 20.0% 97.1%;    /* 16.63:1 */
+    --border:               254.3 18.9% 21.8%;
+    --input:                254.3 18.9% 21.8%;
+
+    --primary:              258.0 89.5% 70.0%;  /*  5.03:1 */
+    --primary-foreground:   258 60.0% 12.0%;
+    --ring:                 258.0 89.5% 70.0%;
+
+    --positive:             161.9 67.8% 54.9%;  /* 10.10:1 */
+    --negative:              13.9 85.0% 66.1%;  /*  6.90:1 */
+    --destructive:           13.9 85.0% 66.1%;
+    --destructive-foreground: 258 60.0% 12.0%;
+
+    --chart-1:              258.0 89.5% 70.0%;
+    --chart-2:              161.9 67.8% 54.9%;
+    --chart-3:               13.9 85.0% 66.1%;
+    --chart-4:              252.6 14.3% 73.9%;
+    --chart-5:              254.3 18.9% 21.8%;
+  }
 }
 
 @theme inline {
@@ -47,6 +107,8 @@
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-positive: hsl(var(--positive));
+  --color-negative: hsl(var(--negative));
   --color-ring: hsl(var(--ring));
   --color-chart-1: hsl(var(--chart-1));
   --color-chart-2: hsl(var(--chart-2));
@@ -65,4 +127,13 @@ body {
   background: hsl(var(--background));
   color: hsl(var(--foreground));
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/*
+ * The signature. Amounts are the content of this product, so the columns line
+ * up and a total stops twitching every time a digit changes under it.
+ */
+.amount {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }

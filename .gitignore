@@ -45,7 +45,12 @@ next-env.d.ts
 
 /app/generated/prisma
 
+# next-pwa generated service worker
+public/sw.js
+public/sw.js.map
+public/workbox-*.js
+public/workbox-*.js.map
+
 # prisma
 prisma/*.db
 prisma/*.db-journal
-prisma/migrations
